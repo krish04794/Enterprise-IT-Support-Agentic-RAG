@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ app_name }} — NovaRetail</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>NovaRetail IT</h1>
+            <span class="brand-sub">Agentic RAG Copilot</span>
+          </div>
+        </div>
+
+        <div class="workflow-card" aria-label="LangGraph Workflow Steps">
+          <div class="workflow-header">
+            <span>LangGraph Workflow</span>
+            <span class="wf-pill" id="wfStatePill">Idle</span>
+          </div>
+          <ol class="workflow-steps" id="workflowSteps">
+            <li data-step="route"><span class="step-num">1.</span> Route question</li>
+            <li data-step="retrieve"><span class="step-num">2.</span> Retrieve private KB</li>
+            <li data-step="grade"><span class="step-num">3.</span> Grade evidence</li>
+            <li data-step="web"><span class="step-num">4.</span> Web fallback if weak</li>
+            <li data-step="rewrite"><span class="step-num">5.</span> Rewrite &amp; retry</li>
+            <li data-step="answer"><span class="step-num">6.</span> Grounded answer</li>
+          </ol>
+        </div>
+
+        <div class="health-card" id="healthCard">
+          <span class="health-dot" id="healthDot"></span>
+          <div class="health-meta">
+            <div class="health-title" id="healthTitle">Checking system…</div>
+            <div class="health-detail" id="healthDetail">Connecting to /api/health</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button type="button" id="openUploadModalBtn" class="btn-add-doc">
+          <span class="plus-icon">+</span>
+          <span>Add Company Document</span>
+        </button>
+        <div class="sidebar-links">
+          <a href="/docs" target="_blank" rel="noopener noreferrer">API Docs</a>
+          <span class="sep">·</span>
+          <button type="button" id="clearChatBtn" class="link-btn">New chat</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <span class="topbar-title">Enterprise IT Support Agent</span>
+            <span class="topbar-badge" id="modelBadge">gpt-4o-mini</span>
+          </div>
+          <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle sidebar">
+            Menu
+          </button>
+        </div>
+      </header>
+
+      <section class="chat-scroll" id="chatFeed" aria-live="polite">
+        <div class="chat-column" id="chatColumn">
+          <div class="welcome-state" id="welcomeState">
+            <div class="welcome-icon">AI</div>
+            <h2>How can IT Support help you today?</h2>
+            <p>
+              I search NovaRetail's private knowledge base first, evaluate evidence quality,
+              and fall back to live web search only when internal docs aren't enough.
+            </p>
+            <div class="welcome-grid">
+              <div class="mini-card">
+                <div class="mini-label">Private KB First</div>
+                <div class="mini-desc">VPN setup, MFA policy, password resets &amp; runbooks.</div>
+              </div>
+              <div class="mini-card">
+                <div class="mini-label">Self-Grading RAG</div>
+                <div class="mini-desc">Checks evidence relevance before generating an answer.</div>
+              </div>
+              <div class="mini-card">
+                <div class="mini-label">Verified Fallback</div>
+                <div class="mini-desc">Uses Tavily web search with clear external-source warnings.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="composer-area">
+        <div class="composer-inner">
+          <div class="suggestion-row" aria-label="Example questions">
+            <button type="button" class="chip" data-prompt="How do I connect to the company VPN from home?">
+              How do I connect to the company VPN?
+            </button>
+            <button type="button" class="chip" data-prompt="What is our password reset policy?">
+              What is our password reset policy?
+            </button>
+            <button type="button" class="chip" data-prompt="What is the latest Microsoft Teams outage guidance?">
+              What is the latest Microsoft Teams outage guidance?
+            </button>
+            <button type="button" class="chip" data-prompt="Can IT support ask me to share my MFA code?">
+              Can IT ask for my MFA code?
+            </button>
+          </div>
+
+          <form id="chatForm" class="composer-box">
+            <textarea
+              id="questionInput"
+              rows="1"
+              placeholder="Ask an IT support question…"
+              maxlength="2000"
+              required
+            ></textarea>
+            <button type="submit" id="sendBtn" class="btn-ask">
+              <span>Ask</span>
+              <span>Agent</span>
+            </button>
+          </form>
+
+          <p class="composer-hint">
+            Grounded answers include sources and the live LangGraph decision trace. Press <kbd>Enter</kbd> to send, <kbd>Shift + Enter</kbd> for a new line.
+          </p>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Upload Document Modal -->
+  <div class="modal-backdrop hidden" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="uploadModalTitle">Add Company Document</h3>
+          <p>Index a new policy or runbook directly into the private Pinecone KB.</p>
+        </div>
+        <button type="button" id="closeUploadModalBtn" class="modal-close" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="ingestForm" class="modal-form">
+        <div class="field">
+          <label for="adminKey">Admin API Key (<code>X-Admin-Key</code>)</label>
+          <input
+            type="password"
+            id="adminKey"
+            name="adminKey"
+            placeholder="Enter ADMIN_API_KEY from .env"
+            autocomplete="off"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="docFile">Select Document</label>
+          <label class="dropzone" id="dropzone" for="docFile">
+            <input
+              type="file"
+              id="docFile"
+              name="file"
+              accept=".pdf,.txt,.md,.docx"
+              required
+            />
+            <span class="dropzone-title" id="dropzoneTitle">Click to browse or drop a file here</span>
+            <span class="dropzone-sub">Supported: .pdf, .txt, .md, .docx</span>
+          </label>
+        </div>
+
+        <div id="ingestStatus" class="ingest-status" aria-live="polite"></div>
+
+        <div class="modal-actions">
+          <button type="button" id="cancelUploadBtn" class="btn-outline">Cancel</button>
+          <button type="submit" id="ingestBtn" class="btn-ask-sm">Upload &amp; Index</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
